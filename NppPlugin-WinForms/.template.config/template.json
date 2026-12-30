@@ -1,5 +1,6 @@
 {
-  "$schema": "http://json.schemastore.org/template",
+  "$schema": "https://json.schemastore.org/template",
+  "author": "Pascal Krenckel",
   "defaultName": "NppPlugin",
   "description": "Plugin for Notepad++ (Windows Forms)",
   "classifications": [ "Library", "Other", "Notepad++", "Desktop","Windows" ],
@@ -15,29 +16,35 @@
   "symbols": {
     "Framework": {
       "type": "parameter",
+      "displayName": "Framework",
       "description": "The target framework for the project.",
       "datatype": "choice",
       "enableQuotelessLiterals": true,
       "choices": [
         {
           "choice": "net10.0",
-          "description": "Target .net10.0"
+          "description": "Target net10.0",
+          "displayName": ".NET 10.0 (Long Term Support)"
         },
-	    {
+        {
           "choice": "net9.0",
-          "description": "Target .net9.0"
+          "description": "Target net9.0",
+          "displayName": ".NET 9.0 (Out of support)"
         },
         {
           "choice": "net8.0",
-          "description": "Target .net8.0"
+          "description": "Target net8.0",
+          "displayName": ".NET 8.0 (Out of support)"
         },
         {
           "choice": "net7.0",
-          "description": "Target .net7.0"
+          "description": "Target net7.0",
+          "displayName": ".NET 7.0 (Out of support)"
         },
         {
           "choice": "net6.0",
-          "description": "Target .net6.0"
+          "description": "Target net6.0",
+          "displayName": ".NET 6.0 (Out of support)"
         }
       ],
       "replaces": "net10.0",

@@ -12,7 +12,7 @@ The template is based on [NotepadPlusPlusPluginPack.Net](https://github.com/kbil
 
 ## Features
 
-- Targets **.NET 6, 7, 8, 9, or 10** (choose what suits your project)
+- Targets **.NET 6, 7, 8, 9, or 10** (.NET 10 is the default and the only one of these that Microsoft still supports)
 - Uses **DNNE** to expose managed methods as unmanaged exports, making the DLL compatible with Notepad++'s native plugin loader
 - Two UI variants included out of the box:
   - **NppPlugin-WinForms** — for plugins with Windows Forms dialogs
@@ -22,7 +22,7 @@ The template is based on [NotepadPlusPlusPluginPack.Net](https://github.com/kbil
 
 ## Requirements
 
-- [Visual Studio 2022](https://visualstudio.microsoft.com/) (or later) with the **.NET desktop development** workload
+- [Visual Studio 2022](https://visualstudio.microsoft.com/) (or later) with the **.NET desktop development** and **Desktop development with C++** workloads (DNNE needs the C++ compiler and the Windows SDK)
 - .NET 10 SDK
 - Notepad++ (64-bit recommended) for testing
 
@@ -38,7 +38,7 @@ Alternatively, clone this repository and run `pack.bat` to build the `.nupkg` lo
 
 ```
 pack.bat
-dotnet new install ./Krenckel.NppPlugin.<version>.nupkg
+dotnet new install ./nupkg/Krenckel.NppPlugin.<version>.nupkg
 ```
 
 Uninstall:
@@ -55,11 +55,15 @@ After installing the template, create a new project in Visual Studio:
 3. Choose either the **WinForms** or **WPF** variant
 4. Name your project and click **Create**
 
-The plugin name is set automatically from your project name — no manual renaming needed.
+The plugin name is set automatically from your project name — no manual renaming needed. Characters that are not allowed in C# names are replaced, so `My-Plugin` becomes `My_Plugin`.
 
 ### Configuring the Output Directory
 
 The project is configured to copy the built DLLs automatically into your Notepad++ plugins folder after each build. The target path is defined in **`Properties/NppDir.props`** — open that file and adjust the directory to match your Notepad++ installation before building for the first time.
+
+### Version and Metadata
+
+Set `Version`, `AssemblyTitle`, `Description`, `Company`, `Product` and `Copyright` in the `.csproj`. They are written to the managed DLL and to the native DLL that Notepad++ loads. Notepad++'s plugin list checks the version of the native DLL, so keep `IncludeMetaDataInNativeDll` set to `true` if you want to publish your plugin there. The resource script is `build/NativeMetadata.rc`.
 
 ### Debugging
 
