@@ -7,11 +7,16 @@
 		<UseWPF>true</UseWPF>
 		<Nullable>enable</Nullable>
 		<EnableDynamicLoading>true</EnableDynamicLoading>
+		<!-- Use the newest installed .NET version. Notepad++ can only load one .NET version for all plugins,
+			 so this also works if the targeted version isn't installed or another plugin needs a newer one. -->
+		<RollForward>LatestMajor</RollForward>
 		<Platforms>x64;x86</Platforms>
 		<!-- "dotnet build" without -p:Platform would use AnyCPU, but the native DLL always has a fixed architecture -->
 		<Platform Condition="'$(Platform)' == '' OR '$(Platform)' == 'AnyCPU'">x64</Platform>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<DnneNativeBinaryName>____NppPlugin____</DnneNativeBinaryName>
+		<!-- Shows an error message if .NET or the plugin can't be loaded -->
+		<DnneCompilerUserFlags>&quot;$(MSBuildProjectDirectory)\build\LoadFailure.c&quot;</DnneCompilerUserFlags>
 		<RootNamespace>____NppPlugin____</RootNamespace>
 		<!-- DNNE can't handle an assembly name with spaces, so don't use the project name here -->
 		<AssemblyName>____NppPlugin____.plugin</AssemblyName>
