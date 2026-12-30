@@ -64,30 +64,33 @@ public partial class FuncItems : IDisposable
         int newSize = Items.Count * _sizeFuncItem;
         nint newPointer = Marshal.AllocHGlobal(newSize);
 
-        if (NativePointer != nint.Zero)
+        if (NativePointer != IntPtr.Zero)
         {
             RtlMoveMemory(newPointer, NativePointer, oldSize);
             Marshal.FreeHGlobal(NativePointer);
         }
-        nint ptrPosNewItem = (nint)(newPointer.ToInt64() + oldSize);
-        byte[] aB = Encoding.Unicode.GetBytes(funcItem._itemName + "\0");
+        nint ptrPosNewItem = newPointer + oldSize;
+        // the native buffer has 64 characters, including the terminating nul
+        string itemName = funcItem._itemName.Length > 63 ? funcItem._itemName[..63] : funcItem._itemName;
+        byte[] aB = Encoding.Unicode.GetBytes(itemName + "\0");
         Marshal.Copy(aB, 0, ptrPosNewItem, aB.Length);
-        ptrPosNewItem = (nint)(ptrPosNewItem.ToInt64() + 128);
-        nint p = funcItem._pFunc != null ? Marshal.GetFunctionPointerForDelegate(funcItem._pFunc) : nint.Zero;
+        ptrPosNewItem = ptrPosNewItem + 128;
+        nint p = funcItem._pFunc != null ? Marshal.GetFunctionPointerForDelegate(funcItem._pFunc) : IntPtr.Zero;
         Marshal.WriteIntPtr(ptrPosNewItem, p);
-        ptrPosNewItem = (nint)(ptrPosNewItem.ToInt64() + nint.Size);
+        ptrPosNewItem = ptrPosNewItem + IntPtr.Size;
         Marshal.WriteInt32(ptrPosNewItem, funcItem._cmdID);
-        ptrPosNewItem = (nint)(ptrPosNewItem.ToInt64() + 4);
+        ptrPosNewItem = ptrPosNewItem + 4;
         Marshal.WriteInt32(ptrPosNewItem, Convert.ToInt32(funcItem._init2Check));
-        ptrPosNewItem = (nint)(ptrPosNewItem.ToInt64() + 4);
+        ptrPosNewItem = ptrPosNewItem + 4;
         if (funcItem._pShKey._key != 0)
         {
             nint newShortCutKey = Marshal.AllocHGlobal(4);
+            _shortCutKeys.Add(newShortCutKey);
             Marshal.StructureToPtr(funcItem._pShKey, newShortCutKey, false);
             Marshal.WriteIntPtr(ptrPosNewItem, newShortCutKey);
         }
         else
-            Marshal.WriteIntPtr(ptrPosNewItem, nint.Zero);
+            Marshal.WriteIntPtr(ptrPosNewItem, IntPtr.Zero);
 
         NativePointer = newPointer;
     }
@@ -101,15 +104,15 @@ public partial class FuncItems : IDisposable
             {
                 _itemName = Items[i]._itemName
             };
-            ptrPosItem = (nint)(ptrPosItem.ToInt64() + 128);
+            ptrPosItem = ptrPosItem + 128;
             updatedItem._pFunc = Items[i]._pFunc;
-            ptrPosItem = (nint)(ptrPosItem.ToInt64() + nint.Size);
+            ptrPosItem = ptrPosItem + IntPtr.Size;
             updatedItem._cmdID = Marshal.ReadInt32(ptrPosItem);
-            ptrPosItem = (nint)(ptrPosItem.ToInt64() + 4);
+            ptrPosItem = ptrPosItem + 4;
             updatedItem._init2Check = Items[i]._init2Check;
-            ptrPosItem = (nint)(ptrPosItem.ToInt64() + 4);
+            ptrPosItem = ptrPosItem + 4;
             updatedItem._pShKey = Items[i]._pShKey;
-            ptrPosItem = (nint)(ptrPosItem.ToInt64() + nint.Size);
+            ptrPosItem = ptrPosItem + IntPtr.Size;
 
             Items[i] = updatedItem;
         }
@@ -124,7 +127,7 @@ public partial class FuncItems : IDisposable
         {
             foreach (nint ptr in _shortCutKeys)
                 Marshal.FreeHGlobal(ptr);
-            if (NativePointer != nint.Zero)
+            if (NativePointer != IntPtr.Zero)
                 Marshal.FreeHGlobal(NativePointer);
             _disposed = true;
             GC.SuppressFinalize(this);

@@ -44,22 +44,20 @@ public struct ScNotificationHeader
 [StructLayout(LayoutKind.Sequential)]
 public struct ScNotification
 {
+    // Sci_Position is pointer sized, so these fields have to be nint to get the right layout on x64
     public ScNotificationHeader Header;
-    private readonly int position;               /* SCN_STYLENEEDED, SCN_DOUBLECLICK, SCN_MODIFIED, SCN_MARGINCLICK, SCN_NEEDSHOWN, SCN_DWELLSTART, SCN_DWELLEND, SCN_CALLTIPCLICK, SCN_HOTSPOTCLICK, SCN_HOTSPOTDOUBLECLICK, SCN_HOTSPOTRELEASECLICK, SCN_INDICATORCLICK, SCN_INDICATORRELEASE, SCN_USERLISTSELECTION, SCN_AUTOCSELECTION */
+    private readonly nint position;              /* SCN_STYLENEEDED, SCN_DOUBLECLICK, SCN_MODIFIED, SCN_MARGINCLICK, SCN_NEEDSHOWN, SCN_DWELLSTART, SCN_DWELLEND, SCN_CALLTIPCLICK, SCN_HOTSPOTCLICK, SCN_HOTSPOTDOUBLECLICK, SCN_HOTSPOTRELEASECLICK, SCN_INDICATORCLICK, SCN_INDICATORRELEASE, SCN_USERLISTSELECTION, SCN_AUTOCSELECTION */
     public int character;               /* SCN_CHARADDED, SCN_KEY, SCN_AUTOCCOMPLETE, SCN_AUTOCSELECTION, SCN_USERLISTSELECTION */
     public int Mmodifiers;              /* SCN_KEY, SCN_DOUBLECLICK, SCN_HOTSPOTCLICK, SCN_HOTSPOTDOUBLECLICK, SCN_HOTSPOTRELEASECLICK, SCN_INDICATORCLICK, SCN_INDICATORRELEASE */
     public int ModificationType;        /* SCN_MODIFIED - modification types are name "SC_MOD_*" */
     public nint TextPointer;          /* SCN_MODIFIED, SCN_USERLISTSELECTION, SCN_AUTOCSELECTION, SCN_URIDROPPED */
-    public int Length;                  /* SCN_MODIFIED */
-    public int LinesAdded;              /* SCN_MODIFIED */
+    private readonly nint length;                  /* SCN_MODIFIED */
+    private readonly nint linesAdded;              /* SCN_MODIFIED */
     public int Message;                 /* SCN_MACRORECORD */
     public nint wParam;               /* SCN_MACRORECORD */
     public nint lParam;               /* SCN_MACRORECORD */
 
-    /// <summary>
-    /// 0-based index
-    /// </summary>
-    public int LineNumber;           /* SCN_MODIFIED */
+    private readonly nint lineNumber;           /* SCN_MODIFIED */
     public int FoldLevelNow;         /* SCN_MODIFIED */
     public int FoldLevelPrev;        /* SCN_MODIFIED */
     public int Margin;               /* SCN_MARGINCLICK */
@@ -67,14 +65,36 @@ public struct ScNotification
     public int X;                    /* SCN_DWELLSTART, SCN_DWELLEND */
     public int Y;                    /* SCN_DWELLSTART, SCN_DWELLEND */
     public int Token;                /* SCN_MODIFIED with SC_MOD_CONTAINER */
-    public int AnnotationLinesAdded; /* SC_MOD_CHANGEANNOTATION */
+    private readonly nint annotationLinesAdded; /* SC_MOD_CHANGEANNOTATION */
     public int Updated;              /* SCN_UPDATEUI */
     public int ListCompletionMethod; /* SCN_AUTOCSELECTION, SCN_AUTOCCOMPLETED, SCN_USERLISTSELECTION */
+    public int CharacterSource;      /* SCN_CHARADDED */
 
     /// <summary>
     /// SCN_STYLENEEDED, SCN_DOUBLECLICK, SCN_MODIFIED, SCN_MARGINCLICK, SCN_NEEDSHOWN, SCN_DWELLSTART, SCN_DWELLEND, SCN_CALLTIPCLICK, SCN_HOTSPOTCLICK, SCN_HOTSPOTDOUBLECLICK, SCN_HOTSPOTRELEASECLICK, SCN_INDICATORCLICK, SCN_INDICATORRELEASE, SCN_USERLISTSELECTION, SCN_AUTOCSELECTION
     /// </summary>
-    public readonly Position Position => new(position);
+    public readonly Position Position => new((int)position);
+
+    /// <summary>
+    /// SCN_MODIFIED
+    /// </summary>
+    public readonly int Length => (int)length;
+
+    /// <summary>
+    /// SCN_MODIFIED
+    /// </summary>
+    public readonly int LinesAdded => (int)linesAdded;
+
+    /// <summary>
+    /// 0-based index
+    /// SCN_MODIFIED
+    /// </summary>
+    public readonly int LineNumber => (int)lineNumber;
+
+    /// <summary>
+    /// SC_MOD_CHANGEANNOTATION
+    /// </summary>
+    public readonly int AnnotationLinesAdded => (int)annotationLinesAdded;
 
     /// <summary>
     /// Character of the notification - eg keydown
@@ -2799,7 +2819,7 @@ public enum SciMsg : uint
 
     SC_MOD_CHANGETABSTOPS = 0x200000,
 
-    SC_MODEVENTMASKALL = 0x3FFFFF,
+    SC_MODEVENTMASKALL = 0x7FFFFF,
 
     SC_UPDATE_CONTENT = 0x1,
 
@@ -2989,8 +3009,9 @@ public class TextToFind : IDisposable
     /// <param name="searchText">the search pattern</param>
     public TextToFind(CharacterRange chrRange, string searchText)
     {
-        _sciTextToFind.chrg = chrRange;
-        _sciTextToFind.lpstrText = Marshal.StringToHGlobalAnsi(searchText);
+        _sciTextToFind.cpMin = chrRange.cpMin;
+        _sciTextToFind.cpMax = chrRange.cpMax;
+        _sciTextToFind.lpstrText = StringToHGlobalUtf8(searchText);
     }
 
     /// <summary>
@@ -3001,39 +3022,50 @@ public class TextToFind : IDisposable
     /// <param name="searchText">the search pattern</param>
     public TextToFind(int cpmin, int cpmax, string searchText)
     {
-        _sciTextToFind.chrg.cpMin = cpmin;
-        _sciTextToFind.chrg.cpMax = cpmax;
-        _sciTextToFind.lpstrText = Marshal.StringToHGlobalAnsi(searchText);
+        _sciTextToFind.cpMin = cpmin;
+        _sciTextToFind.cpMax = cpmax;
+        _sciTextToFind.lpstrText = StringToHGlobalUtf8(searchText);
     }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Sci_TextToFind
     {
-        public CharacterRange chrg;
+        // pointer sized in Scintilla, in contrast to CharacterRange
+        public nint cpMin;
+        public nint cpMax;
         public nint lpstrText;
-        public CharacterRange chrgText;
+        public nint cpMinText;
+        public nint cpMaxText;
     }
 
     public nint NativePointer { get { InitNativeStruct(); return _ptrSciTextToFind; } }
-    public string Text { set { FreeNativeString(); _sciTextToFind.lpstrText = Marshal.StringToHGlobalAnsi(value); } }
-    public CharacterRange Range { get { ReadNativeStruct(); return _sciTextToFind.chrg; } set { _sciTextToFind.chrg = value; InitNativeStruct(); } }
+    public string Text { set { FreeNativeString(); _sciTextToFind.lpstrText = StringToHGlobalUtf8(value); } }
+    public CharacterRange Range { get { ReadNativeStruct(); return new CharacterRange((int)_sciTextToFind.cpMin, (int)_sciTextToFind.cpMax); } set { _sciTextToFind.cpMin = value.cpMin; _sciTextToFind.cpMax = value.cpMax; InitNativeStruct(); } }
 
     private void InitNativeStruct()
     {
-        if (_ptrSciTextToFind == nint.Zero)
+        if (_ptrSciTextToFind == IntPtr.Zero)
             _ptrSciTextToFind = Marshal.AllocHGlobal(Marshal.SizeOf<Sci_TextToFind>());
         Marshal.StructureToPtr(_sciTextToFind, _ptrSciTextToFind, false);
     }
 
     private void ReadNativeStruct()
     {
-        if (_ptrSciTextToFind != nint.Zero)
+        if (_ptrSciTextToFind != IntPtr.Zero)
             _sciTextToFind = Marshal.PtrToStructure<Sci_TextToFind>(_ptrSciTextToFind)!;
+    }
+
+    private static nint StringToHGlobalUtf8(string text)
+    {
+        byte[] bytes = System.Text.Encoding.UTF8.GetBytes(text + '\0');
+        nint ptr = Marshal.AllocHGlobal(bytes.Length);
+        Marshal.Copy(bytes, 0, ptr, bytes.Length);
+        return ptr;
     }
 
     private void FreeNativeString()
     {
-        if (_sciTextToFind.lpstrText != nint.Zero)
+        if (_sciTextToFind.lpstrText != IntPtr.Zero)
             Marshal.FreeHGlobal(_sciTextToFind.lpstrText);
     }
 
@@ -3042,7 +3074,7 @@ public class TextToFind : IDisposable
         if (!_disposed)
         {
             FreeNativeString();
-            if (_ptrSciTextToFind != nint.Zero)
+            if (_ptrSciTextToFind != IntPtr.Zero)
                 Marshal.FreeHGlobal(_ptrSciTextToFind);
             _disposed = true;
             GC.SuppressFinalize(this);

@@ -15,12 +15,13 @@ internal class BOMDetector
             return BOM.UTF7;
         if (bom.Length >= 3 && bom[0] == 0xef && bom[1] == 0xbb && bom[2] == 0xbf)
             return BOM.UTF8;
+        // has to be checked before UTF-16 LE, which starts with the same bytes
+        if (bom.Length >= 4 && bom[0] == 0xff && bom[1] == 0xfe && bom[2] == 0 && bom[3] == 0)
+            return BOM.UTF32LE;
         if (bom.Length >= 2 && bom[0] == 0xff && bom[1] == 0xfe)
             return BOM.UTF16LE;
         if (bom.Length >= 2 && bom[0] == 0xfe && bom[1] == 0xff)
             return BOM.UTF16BE;
-        if (bom.Length >= 4 && bom[0] == 0xff && bom[1] == 0xfe && bom[2] == 0 && bom[3] == 0)
-            return BOM.UTF32LE;
         if (bom.Length >= 4 && bom[0] == 0 && bom[1] == 0 && bom[2] == 0xfe && bom[3] == 0xff)
             return BOM.UTF32BE;
 

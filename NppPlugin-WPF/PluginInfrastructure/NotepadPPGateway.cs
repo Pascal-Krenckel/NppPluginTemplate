@@ -40,9 +40,10 @@ public class NotepadPPGateway : INotepadPPGateway
 
     public void SetCurrentLanguage(LangType language) => Win32.SendMessage(NppHandle, (uint)NppMsg.NPPM_SETCURRENTLANGTYPE, Unused, (int)language);
 
-    public bool SetStatusBar(NppMsg statusBarType, string str) => Win32.SendMessage(NppHandle, (uint)NppMsg.NPPM_SETSTATUSBAR, (int)statusBarType, str) == nint.Zero;
+    /// <summary>Sets the text of a status bar field. Returns true on success.</summary>
+    public bool SetStatusBar(NppMsg statusBarType, string str) => Win32.SendMessage(NppHandle, (uint)NppMsg.NPPM_SETSTATUSBAR, (int)statusBarType, str) != IntPtr.Zero;
 
-    public long GetBufferEncoding(nint bufferId) => Win32.SendMessage(NppHandle, NppMsg.NPPM_GETBUFFERENCODING, bufferId, 0).ToInt64();
+    public long GetBufferEncoding(nint bufferId) => Win32.SendMessage(NppHandle, NppMsg.NPPM_GETBUFFERENCODING, bufferId, 0);
 
     public void SetMenuItemCheck(int cmdIndex, bool @checked) => Win32.SendMessage(NppHandle, NppMsg.NPPM_SETMENUITEMCHECK, PluginBase._funcItems.Items[cmdIndex]._cmdID, @checked ? 1 : 0);
 

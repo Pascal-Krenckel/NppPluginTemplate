@@ -3,7 +3,7 @@ namespace ____NppPlugin____.PluginInfrastructure;
 
 public interface IScintillaGateway
 {
-    void AddRefDocument(int doc);
+    void AddRefDocument(nint doc);
     int AddSelection(int caret, int anchor);
     void AddStyledText(int length, Cells c);
     void AddTabStop(int line, int x);
@@ -113,8 +113,8 @@ public interface IScintillaGateway
     void CopyRange(Position start, Position end);
     void CopyText(int length, string text);
     int CountCharacters(int startPos, int endPos);
-    int CreateDocument();
-    int CreateLoader(int bytes);
+    nint CreateDocument();
+    nint CreateLoader(int bytes);
     void Cut();
     void DeleteBack();
     void DeleteBackNotLine();
@@ -264,7 +264,7 @@ public interface IScintillaGateway
     int GetRectangularSelectionCaretVirtualSpace();
     int GetRectangularSelectionModifier();
     string GetRepresentation(string encodedCharacter);
-    Win32.ScrollInfo GetScrollInfo(Win32.ScrollInfoMask mask = Win32.ScrollInfoMask.SIF_ALL, Win32.ScrollInfoBar scrollBar = Win32.ScrollInfoBar.SB_BOTH);
+    Win32.ScrollInfo GetScrollInfo(Win32.ScrollInfoMask mask = Win32.ScrollInfoMask.SIF_ALL, Win32.ScrollInfoBar scrollBar = Win32.ScrollInfoBar.SB_VERT);
     int GetScrollWidth();
     bool GetScrollWidthTracking();
     int GetSearchFlags();
@@ -435,14 +435,14 @@ public interface IScintillaGateway
     Position PositionFromPoint(int x, int y);
     Position PositionFromPointClose(int x, int y);
     Position PositionRelative(Position pos, int relative);
-    int PrivateLexerCall(int operation, int pointer);
+    nint PrivateLexerCall(int operation, nint pointer);
     string PropertyNames();
     int PropertyType(string name);
     void Redo();
     void RegisterImage(int type, string xpmData);
     void RegisterRGBAImage(int type, string pixels);
     void ReleaseAllExtendedStyles();
-    void ReleaseDocument(int doc);
+    void ReleaseDocument(nint doc);
     void ReplaceSel(string text);
     int ReplaceTarget(int length, string text);
     int ReplaceTargetRE(int length, string text);

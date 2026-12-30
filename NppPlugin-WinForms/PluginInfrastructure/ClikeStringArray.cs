@@ -12,27 +12,27 @@ public class ClikeStringArray : IDisposable
 
     public ClikeStringArray(int num, int stringCapacity)
     {
-        NativePointer = Marshal.AllocHGlobal((num + 1) * nint.Size);
+        NativePointer = Marshal.AllocHGlobal((num + 1) * IntPtr.Size);
         _nativeItems = [];
         for (int i = 0; i < num; i++)
         {
             nint item = Marshal.AllocHGlobal(stringCapacity);
-            Marshal.WriteIntPtr(NativePointer + (i * nint.Size), item);
+            Marshal.WriteIntPtr(NativePointer + (i * IntPtr.Size), item);
             _nativeItems.Add(item);
         }
-        Marshal.WriteIntPtr(NativePointer + (num * nint.Size), nint.Zero);
+        Marshal.WriteIntPtr(NativePointer + (num * IntPtr.Size), IntPtr.Zero);
     }
     public ClikeStringArray(List<string> lstStrings)
     {
-        NativePointer = Marshal.AllocHGlobal((lstStrings.Count + 1) * nint.Size);
+        NativePointer = Marshal.AllocHGlobal((lstStrings.Count + 1) * IntPtr.Size);
         _nativeItems = [];
         for (int i = 0; i < lstStrings.Count; i++)
         {
             nint item = Marshal.StringToHGlobalUni(lstStrings[i]);
-            Marshal.WriteIntPtr(NativePointer + (i * nint.Size), item);
+            Marshal.WriteIntPtr(NativePointer + (i * IntPtr.Size), item);
             _nativeItems.Add(item);
         }
-        Marshal.WriteIntPtr(NativePointer + (lstStrings.Count * nint.Size), nint.Zero);
+        Marshal.WriteIntPtr(NativePointer + (lstStrings.Count * IntPtr.Size), IntPtr.Zero);
     }
 
     public nint NativePointer { get; }
@@ -55,9 +55,9 @@ public class ClikeStringArray : IDisposable
         if (!_disposed)
         {
             for (int i = 0; i < _nativeItems.Count; i++)
-                if (_nativeItems[i] != nint.Zero)
+                if (_nativeItems[i] != IntPtr.Zero)
                     Marshal.FreeHGlobal(_nativeItems[i]);
-            if (NativePointer != nint.Zero)
+            if (NativePointer != IntPtr.Zero)
                 Marshal.FreeHGlobal(NativePointer);
             _disposed = true;
             GC.SuppressFinalize(this);

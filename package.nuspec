@@ -8,7 +8,7 @@
 			This is needed if you want to publish your plugin via npp plugin list as they check the version number of the dll.
 	    </releaseNotes>
 		<description>
-			A Visual Studio project template for building Notepad++ plugins in C# (.NET 6–9).
+			A Visual Studio project template for building Notepad++ plugins in C# (.NET 6–10).
 		</description>
 		<authors>Pascal Krenckel</authors>
 		<license type="expression">Apache-2.0</license>
