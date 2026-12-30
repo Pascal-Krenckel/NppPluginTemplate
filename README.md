@@ -84,6 +84,10 @@ If you prefer to copy the files yourself, copy **all files** from the build outp
 
 After copying, restart Notepad++. Your plugin will appear under the **Plugins** menu.
 
+Users of your plugin need the [.NET Desktop Runtime](https://dotnet.microsoft.com/download/dotnet) with the same architecture (x64 or x86) as their Notepad++. The plugin uses the newest installed version (`RollForward` in the `.csproj`), so a newer one than the targeted version works too. If .NET or a DLL of the plugin can't be loaded, an error message says why (`build/LoadFailure.c`).
+
+> **Several .NET plugins:** Notepad++ can only load one .NET version for all plugins, and the first .NET plugin decides which one. Plugins for different .NET versions work together if all of them use `"rollForward": "LatestMajor"`. This template sets it, but plugins built with version 2.0.5 or older use `LatestMinor`. Rebuild those, or change the value in their `.runtimeconfig.json`.
+
 > **Tip:** If Windows blocks a DLL downloaded from the internet, right-click it → **Properties** → check **Unblock** → **Apply**.
 
 ---

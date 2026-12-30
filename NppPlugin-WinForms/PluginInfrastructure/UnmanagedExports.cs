@@ -7,8 +7,7 @@ namespace ___NppPlugin___.PluginInfrastructure;
 public static class UnmanagedExports
 {
 
-    [UnmanagedCallersOnly(EntryPoint = "isUnicode", CallConvs = [typeof(CallConvCdecl)])]
-    public static byte IsUnicode() => 1;
+    // isUnicode is a native function, see build/LoadFailure.c
 
     [UnmanagedCallersOnly(EntryPoint = "setInfo", CallConvs = [typeof(CallConvCdecl)])]
     [DNNE.C99DeclCode("struct NppData{ void* _nppHandle; void* _scintillaMainHandle; void* _scintillaSecondHandle;};")]
