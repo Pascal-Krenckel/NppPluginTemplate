@@ -8,12 +8,13 @@
 			This is needed if you want to publish your plugin via npp plugin list as they check the version number of the dll.
 			Added the missing Notepad++ messages and notifications.
 			Fixed bugs in the Notepad++ and Scintilla gateways. Some gateway methods now use nint for pointers and document handles, and SetStatusBar returns true on success.
+			Added .NET 11 as a target framework.
 			Fixed builds for project names with spaces or dashes and for paths with spaces.
 			Plugins use the newest installed .NET version (rollForward LatestMajor), so plugins for different .NET versions work together if all of them use this setting.
 			If .NET can't be loaded, for example because another plugin has loaded an older version, an error message is shown and Notepad++ keeps running.
 	    </releaseNotes>
 		<description>
-			A Visual Studio project template for building Notepad++ plugins in C# (.NET 6–10).
+			A Visual Studio project template for building Notepad++ plugins in C# (.NET 6–11).
 		</description>
 		<authors>Pascal Krenckel</authors>
 		<license type="expression">Apache-2.0</license>
