@@ -7,6 +7,8 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<UseWindowsForms>true</UseWindowsForms>
 		<Nullable>enable</Nullable>
+		<!-- WFO2000 (.NET 11): the gateway properties return a new instance on purpose, because the active editor can change -->
+		<NoWarn>$(NoWarn);WFO2000</NoWarn>
 		<EnableDynamicLoading>true</EnableDynamicLoading>
 		<!-- Use the newest installed .NET version. Notepad++ can only load one .NET version for all plugins,
 			 so plugins for different .NET versions only work together if all of them use LatestMajor. -->
