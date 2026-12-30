@@ -44,4 +44,7 @@ public enum NppEncoding
     UTF16_BE = 2,
     UTF16_LE = 3,
     UTF8 = 4,
+    Uni7Bit = 5,
+    UTF16_BE_NoBOM = 6,
+    UTF16_LE_NoBOM = 7,
 }

@@ -17,10 +17,10 @@ public class ClikeStringArray : IDisposable
         for (int i = 0; i < num; i++)
         {
             nint item = Marshal.AllocHGlobal(stringCapacity);
-            Marshal.WriteIntPtr((int)NativePointer + (i * nint.Size), item);
+            Marshal.WriteIntPtr(NativePointer + (i * nint.Size), item);
             _nativeItems.Add(item);
         }
-        Marshal.WriteIntPtr((int)NativePointer + (num * nint.Size), nint.Zero);
+        Marshal.WriteIntPtr(NativePointer + (num * nint.Size), nint.Zero);
     }
     public ClikeStringArray(List<string> lstStrings)
     {
@@ -29,10 +29,10 @@ public class ClikeStringArray : IDisposable
         for (int i = 0; i < lstStrings.Count; i++)
         {
             nint item = Marshal.StringToHGlobalUni(lstStrings[i]);
-            Marshal.WriteIntPtr((int)NativePointer + (i * nint.Size), item);
+            Marshal.WriteIntPtr(NativePointer + (i * nint.Size), item);
             _nativeItems.Add(item);
         }
-        Marshal.WriteIntPtr((int)NativePointer + (lstStrings.Count * nint.Size), nint.Zero);
+        Marshal.WriteIntPtr(NativePointer + (lstStrings.Count * nint.Size), nint.Zero);
     }
 
     public nint NativePointer { get; }

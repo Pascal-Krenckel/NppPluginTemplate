@@ -138,7 +138,7 @@ public partial class FuncItems : IDisposable
 public enum WinVer
 {
     WV_UNKNOWN, WV_WIN32S, WV_95, WV_98, WV_ME, WV_NT, WV_W2K,
-    WV_XP, WV_S2003, WV_XPX64, WV_VISTA, WV_WIN7, WV_WIN8, WV_WIN81, WV_WIN10
+    WV_XP, WV_S2003, WV_XPX64, WV_VISTA, WV_WIN7, WV_WIN8, WV_WIN81, WV_WIN10, WV_WIN11
 }
 
 
@@ -188,4 +188,49 @@ public struct ToolbarIcons
     public nint hToolbarBmp;
     public nint hToolbarIcon;
     public nint hToolbarIconDarkMode;
+}
+
+/// <summary>Payload of <see cref="NppMsg.NPPM_MSGTOPLUGIN"/>. A receiving plugin gets it as lParam of messageProc.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public struct CommunicationInfo
+{
+    /// <summary>Message id, defined by the receiving plugin.</summary>
+    public int internalMsg;
+    /// <summary>const TCHAR*: file name of the calling plugin, including ".dll".</summary>
+    public nint srcModuleName;
+    /// <summary>void*: data defined by the receiving plugin.</summary>
+    public nint info;
+}
+
+/// <summary>Parameter of <see cref="NppMsg.NPPM_SAVESESSION"/>.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public struct SessionInfo
+{
+    /// <summary>TCHAR*: full path of the session file.</summary>
+    public nint sessionFilePathName;
+    /// <summary>Number of entries in <see cref="files"/>.</summary>
+    public int nbFile;
+    /// <summary>TCHAR**: full paths of the files in the session.</summary>
+    public nint files;
+}
+
+/// <summary>
+/// Colors of the Notepad++ dark mode, see <see cref="NppMsg.NPPM_GETDARKMODECOLORS"/>.
+/// All values are COLORREFs (0x00bbggrr), use <see cref="Colour(int)"/> to split them.
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public struct DarkModeColors
+{
+    public int Background;
+    public int SofterBackground;
+    public int HotBackground;
+    public int PureBackground;
+    public int ErrorBackground;
+    public int Text;
+    public int DarkerText;
+    public int DisabledText;
+    public int LinkText;
+    public int Edge;
+    public int HotEdge;
+    public int DisabledEdge;
 }
