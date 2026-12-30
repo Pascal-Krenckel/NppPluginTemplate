@@ -142,14 +142,14 @@ public partial class Win32
         nint wParam,
         out nint lParam);
 
-    [DllImport(nameof(User32), EntryPoint = "SendMessageW")]
+    [DllImport(nameof(User32), EntryPoint = "SendMessageW", CharSet = CharSet.Unicode)]
     internal static extern nint SendMessageW(
         nint hWnd,
         uint msg,
         nint wParam,
         string lParam);
 
-    [DllImport(nameof(User32), EntryPoint = "SendMessageW")]
+    [DllImport(nameof(User32), EntryPoint = "SendMessageW", CharSet = CharSet.Unicode)]
     internal static extern nint SendMessageW(
         nint hWnd,
         uint msg,
@@ -324,7 +324,7 @@ public partial class Win32
     /// If gateways are missing or incomplete, please help extend them and send your code to the project 
     /// at https://github.com/kbilsted/NotepadPlusPlusPluginPack.Net
     /// </summary>
-    public static nint SendMessage(nint hWnd, uint Msg, int wParam, NppMenuCmd lParam) => SendMessage(hWnd, Msg, new nint(wParam), new nint((uint)lParam));
+    public static nint SendMessage(nint hWnd, uint Msg, int wParam, NppMenuCmd lParam) => SendMessage(hWnd, Msg, (nint)wParam, (nint)(uint)lParam);
 
     /// <summary>
     /// You should try to avoid calling this method in your plugin code. Rather use one of the gateways such as 
@@ -332,7 +332,7 @@ public partial class Win32
     /// If gateways are missing or incomplete, please help extend them and send your code to the project 
     /// at https://github.com/kbilsted/NotepadPlusPlusPluginPack.Net
     /// </summary>
-    public static nint SendMessage(nint hWnd, uint Msg, int wParam, nint lParam) => SendMessage(hWnd, Msg, new nint(wParam), lParam);
+    public static nint SendMessage(nint hWnd, uint Msg, int wParam, nint lParam) => SendMessage(hWnd, Msg, (nint)wParam, lParam);
 
     /// <summary>
     /// You should try to avoid calling this method in your plugin code. Rather use one of the gateways such as 
@@ -340,7 +340,7 @@ public partial class Win32
     /// If gateways are missing or incomplete, please help extend them and send your code to the project 
     /// at https://github.com/kbilsted/NotepadPlusPlusPluginPack.Net
     /// </summary>
-    public static nint SendMessage(nint hWnd, uint Msg, int wParam, int lParam) => SendMessage(hWnd, Msg, new nint(wParam), new nint(lParam));
+    public static nint SendMessage(nint hWnd, uint Msg, int wParam, int lParam) => SendMessage(hWnd, Msg, (nint)wParam, (nint)lParam);
 
     /// <summary>
     /// You should try to avoid calling this method in your plugin code. Rather use one of the gateways such as 
@@ -350,8 +350,8 @@ public partial class Win32
     /// </summary>
     public static nint SendMessage(nint hWnd, uint Msg, int wParam, out int lParam)
     {
-        nint retval = SendMessage(hWnd, Msg, new nint(wParam), out nint outVal);
-        lParam = outVal.ToInt32();
+        nint retval = SendMessage(hWnd, Msg, (nint)wParam, out nint outVal);
+        lParam = unchecked((int)outVal); // only the lower half is written
         return retval;
     }
 
@@ -361,7 +361,7 @@ public partial class Win32
     /// If gateways are missing or incomplete, please help extend them and send your code to the project 
     /// at https://github.com/kbilsted/NotepadPlusPlusPluginPack.Net
     /// </summary>
-    public static nint SendMessage(nint hWnd, uint Msg, nint wParam, int lParam) => SendMessage(hWnd, Msg, wParam, new nint(lParam));
+    public static nint SendMessage(nint hWnd, uint Msg, nint wParam, int lParam) => SendMessage(hWnd, Msg, wParam, (nint)lParam);
 
     /// <summary>
     /// You should try to avoid calling this method in your plugin code. Rather use one of the gateways such as 
@@ -369,7 +369,7 @@ public partial class Win32
     /// If gateways are missing or incomplete, please help extend them and send your code to the project 
     /// at https://github.com/kbilsted/NotepadPlusPlusPluginPack.Net
     /// </summary>
-    public static nint SendMessage(nint hWnd, uint Msg, int wParam, char[] lParam) => SendMessage(hWnd, Msg, new nint(wParam), lParam);
+    public static nint SendMessage(nint hWnd, uint Msg, int wParam, char[] lParam) => SendMessage(hWnd, Msg, (nint)wParam, lParam);
 
     /// <summary>
     /// You should try to avoid calling this method in your plugin code. Rather use one of the gateways such as 
@@ -377,7 +377,7 @@ public partial class Win32
     /// If gateways are missing or incomplete, please help extend them and send your code to the project 
     /// at https://github.com/kbilsted/NotepadPlusPlusPluginPack.Net
     /// </summary>
-    public static nint SendMessage(nint hWnd, uint Msg, int wParam, [MarshalAs(UnmanagedType.LPWStr)] string lParam) => SendMessage(hWnd, Msg, new nint(wParam), lParam);
+    public static nint SendMessage(nint hWnd, uint Msg, int wParam, [MarshalAs(UnmanagedType.LPWStr)] string lParam) => SendMessage(hWnd, Msg, (nint)wParam, lParam);
 
     /// <summary>
     /// You should try to avoid calling this method in your plugin code. Rather use one of the gateways such as 
@@ -385,7 +385,7 @@ public partial class Win32
     /// If gateways are missing or incomplete, please help extend them and send your code to the project 
     /// at https://github.com/kbilsted/NotepadPlusPlusPluginPack.Net
     /// </summary>
-    public static nint SendMessage(nint hWnd, SciMsg Msg, nint wParam, int lParam) => SendMessage(hWnd, (uint)Msg, wParam, new nint(lParam));
+    public static nint SendMessage(nint hWnd, SciMsg Msg, nint wParam, int lParam) => SendMessage(hWnd, (uint)Msg, wParam, (nint)lParam);
 
     /// <summary>
     /// You should try to avoid calling this method in your plugin code. Rather use one of the gateways such as 
@@ -393,7 +393,7 @@ public partial class Win32
     /// If gateways are missing or incomplete, please help extend them and send your code to the project 
     /// at https://github.com/kbilsted/NotepadPlusPlusPluginPack.Net
     /// </summary>
-    public static nint SendMessage(nint hWnd, SciMsg Msg, int wParam, nint lParam) => SendMessage(hWnd, (uint)Msg, new nint(wParam), lParam);
+    public static nint SendMessage(nint hWnd, SciMsg Msg, int wParam, nint lParam) => SendMessage(hWnd, (uint)Msg, (nint)wParam, lParam);
 
     /// <summary>
     /// You should try to avoid calling this method in your plugin code. Rather use one of the gateways such as 
@@ -401,7 +401,12 @@ public partial class Win32
     /// If gateways are missing or incomplete, please help extend them and send your code to the project 
     /// at https://github.com/kbilsted/NotepadPlusPlusPluginPack.Net
     /// </summary>
-    public static nint SendMessage(nint hWnd, SciMsg Msg, int wParam, string lParam) => SendMessage(hWnd, (uint)Msg, new nint(wParam), lParam);
+    public static unsafe nint SendMessage(nint hWnd, SciMsg Msg, int wParam, string lParam)
+    {
+        // Scintilla uses char*, not wchar_t*
+        fixed (byte* p = System.Text.Encoding.UTF8.GetBytes(lParam + '\0'))
+            return SendMessage(hWnd, (uint)Msg, (nint)wParam, (nint)p);
+    }
 
     /// <summary>
     /// You should try to avoid calling this method in your plugin code. Rather use one of the gateways such as 
@@ -409,7 +414,7 @@ public partial class Win32
     /// If gateways are missing or incomplete, please help extend them and send your code to the project 
     /// at https://github.com/kbilsted/NotepadPlusPlusPluginPack.Net
     /// </summary>
-    public static nint SendMessage(nint hWnd, SciMsg Msg, int wParam, char[] lParam) => SendMessage(hWnd, (uint)Msg, new nint(wParam), lParam);
+    public static nint SendMessage(nint hWnd, SciMsg Msg, int wParam, char[] lParam) => SendMessage(hWnd, (uint)Msg, (nint)wParam, lParam);
 
     /// <summary>
     /// You should try to avoid calling this method in your plugin code. Rather use one of the gateways such as 
@@ -417,7 +422,7 @@ public partial class Win32
     /// If gateways are missing or incomplete, please help extend them and send your code to the project 
     /// at https://github.com/kbilsted/NotepadPlusPlusPluginPack.Net
     /// </summary>
-    public static nint SendMessage(nint hWnd, SciMsg Msg, int wParam, int lParam) => SendMessage(hWnd, (uint)Msg, new nint(wParam), new nint(lParam));
+    public static nint SendMessage(nint hWnd, SciMsg Msg, int wParam, int lParam) => SendMessage(hWnd, (uint)Msg, (nint)wParam, (nint)lParam);
 
     /// <summary>
     /// You should try to avoid calling this method in your plugin code. Rather use one of the gateways such as 
@@ -435,7 +440,7 @@ public partial class Win32
     /// </summary>
     public static nint SendMessage(nint hWnd, uint Msg, int wParam, ref LangType lParam)
     {
-        nint retval = SendMessage(hWnd, Msg, new nint(wParam), out nint outVal);
+        nint retval = SendMessage(hWnd, Msg, (nint)wParam, out nint outVal);
         lParam = (LangType)outVal;
         return retval;
     }

@@ -52,6 +52,7 @@ public static class UnmanagedExports
         {
             Plugin.CleanUp();
             Marshal.FreeHGlobal(_ptrPluginName);
+            _ptrPluginName = IntPtr.Zero;
             PluginBase.CleanUp();
         }
         else

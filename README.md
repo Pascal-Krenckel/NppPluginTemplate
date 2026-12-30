@@ -1,8 +1,8 @@
 # NppPluginTemplate
 
-A Visual Studio project template for building [Notepad++](https://notepad-plus-plus.org/) plugins in **C# (.NET 6–9)**.
+A Visual Studio project template for building [Notepad++](https://notepad-plus-plus.org/) plugins in **C# (.NET 6–10)**.
 
-> ⚠️ **.NET 10 is not yet supported** — [DNNE](https://github.com/AaronRobinsonMSFT/DNNE) does not support it at this time.
+> The current version of [DNNE](https://github.com/AaronRobinsonMSFT/DNNE) needs the **.NET 10 SDK** to build, whichever .NET version your plugin targets.
 
 ## Overview
 
@@ -12,7 +12,7 @@ The template is based on [NotepadPlusPlusPluginPack.Net](https://github.com/kbil
 
 ## Features
 
-- Targets **.NET 6, 7, 8, or 9** (choose what suits your project)
+- Targets **.NET 6, 7, 8, 9, or 10** (choose what suits your project)
 - Uses **DNNE** to expose managed methods as unmanaged exports, making the DLL compatible with Notepad++'s native plugin loader
 - Two UI variants included out of the box:
   - **NppPlugin-WinForms** — for plugins with Windows Forms dialogs
@@ -23,7 +23,7 @@ The template is based on [NotepadPlusPlusPluginPack.Net](https://github.com/kbil
 ## Requirements
 
 - [Visual Studio 2022](https://visualstudio.microsoft.com/) (or later) with the **.NET desktop development** workload
-- .NET SDK 6, 7, 8, or 9 (not 10)
+- .NET 10 SDK
 - Notepad++ (64-bit recommended) for testing
 
 ## Installation

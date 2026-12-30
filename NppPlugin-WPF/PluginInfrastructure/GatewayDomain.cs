@@ -81,7 +81,7 @@ public class Position(int pos) : IEquatable<Position>
 
     public static Position Max(Position a, Position b) => a > b ? a : b;
 
-    public override string ToString() => "Postion: " + Value;
+    public override string ToString() => "Position: " + Value;
 
     public bool Equals(Position? other) => other is not null && (ReferenceEquals(this, other) || Value == other.Value);
 
@@ -119,7 +119,7 @@ public class KeyModifier(SciMsg SCK_KeyCode, SciMsg SCMOD_modifier)
 {
     private readonly int value = (int)SCK_KeyCode | ((int)SCMOD_modifier << 16);
 
-    public int Value => Value;
+    public int Value => value;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -142,39 +142,42 @@ public class TextRange : IDisposable
 
     public TextRange(CharacterRange chrRange, int stringCapacity)
     {
-        _sciTextRange.chrg = chrRange;
+        _sciTextRange.cpMin = chrRange.cpMin;
+        _sciTextRange.cpMax = chrRange.cpMax;
         _sciTextRange.lpstrText = Marshal.AllocHGlobal(stringCapacity);
     }
     public TextRange(int cpmin, int cpmax, int stringCapacity)
     {
-        _sciTextRange.chrg.cpMin = cpmin;
-        _sciTextRange.chrg.cpMax = cpmax;
+        _sciTextRange.cpMin = cpmin;
+        _sciTextRange.cpMax = cpmax;
         _sciTextRange.lpstrText = Marshal.AllocHGlobal(stringCapacity);
     }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Sci_TextRange
     {
-        public CharacterRange chrg;
+        // pointer sized in Scintilla, in contrast to CharacterRange
+        public nint cpMin;
+        public nint cpMax;
         public nint lpstrText;
     }
 
     public nint NativePointer { get { InitNativeStruct(); return _ptrSciTextRange; } }
 
-    public string Text { get { ReadNativeStruct(); return Marshal.PtrToStringAnsi(_sciTextRange.lpstrText)!; } }
+    public string Text { get { ReadNativeStruct(); return Marshal.PtrToStringUTF8(_sciTextRange.lpstrText)!; } }
 
-    public CharacterRange Range { get { ReadNativeStruct(); return _sciTextRange.chrg; } set { _sciTextRange.chrg = value; InitNativeStruct(); } }
+    public CharacterRange Range { get { ReadNativeStruct(); return new CharacterRange((int)_sciTextRange.cpMin, (int)_sciTextRange.cpMax); } set { _sciTextRange.cpMin = value.cpMin; _sciTextRange.cpMax = value.cpMax; InitNativeStruct(); } }
 
     private void InitNativeStruct()
     {
-        if (_ptrSciTextRange == nint.Zero)
+        if (_ptrSciTextRange == IntPtr.Zero)
             _ptrSciTextRange = Marshal.AllocHGlobal(Marshal.SizeOf<Sci_TextRange>());
         Marshal.StructureToPtr(_sciTextRange, _ptrSciTextRange, false);
     }
 
     private void ReadNativeStruct()
     {
-        if (_ptrSciTextRange != nint.Zero)
+        if (_ptrSciTextRange != IntPtr.Zero)
             _sciTextRange = Marshal.PtrToStructure<Sci_TextRange>(_ptrSciTextRange)!;
     }
 
@@ -182,9 +185,9 @@ public class TextRange : IDisposable
     {
         if (!_disposed)
         {
-            if (_sciTextRange.lpstrText != nint.Zero)
+            if (_sciTextRange.lpstrText != IntPtr.Zero)
                 Marshal.FreeHGlobal(_sciTextRange.lpstrText);
-            if (_ptrSciTextRange != nint.Zero)
+            if (_ptrSciTextRange != IntPtr.Zero)
                 Marshal.FreeHGlobal(_ptrSciTextRange);
             _disposed = true;
             GC.SuppressFinalize(this);
