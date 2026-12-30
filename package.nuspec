@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
 	<metadata>
 		<id>Krenckel.NppPlugin</id>
-		<version>2.0.3</version>
+		<version>2.0.5</version>
 		<releaseNotes>
 			The native dll now includes the .net assembly metadata as specified in the csproj.
 			This is needed if you want to publish your plugin via npp plugin list as they check the version number of the dll.
