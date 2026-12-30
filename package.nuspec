@@ -6,6 +6,9 @@
 		<releaseNotes>
 			The native dll now includes the .net assembly metadata as specified in the csproj.
 			This is needed if you want to publish your plugin via npp plugin list as they check the version number of the dll.
+			Added the missing Notepad++ messages and notifications.
+			Fixed bugs in the Notepad++ and Scintilla gateways. Some gateway methods now use nint for pointers and document handles, and SetStatusBar returns true on success.
+			Fixed builds for project names with spaces or dashes and for paths with spaces.
 	    </releaseNotes>
 		<description>
 			A Visual Studio project template for building Notepad++ plugins in C# (.NET 6–10).
@@ -18,16 +21,12 @@
 		<icon>icon.png</icon>
 		<projectUrl>https://github.com/Pascal-Krenckel/NppPluginTemplate</projectUrl>
 		<repository type="git" url="https://github.com/Pascal-Krenckel/NppPluginTemplate" />
-		<tags>Notepad++ project template csharp</tags>
+		<tags>dotnet-new Notepad++ project template csharp</tags>
 		<readme>docs\README.md</readme>
 		<copyright>Copyright © Pascal Krenckel 2026</copyright> 
-		<dependencies>
-			<dependency id="DNNE" version="[2.0.8,)"/>
-			<dependency id="System.Drawing.Common" version="[10.0.8,)" />
-		</dependencies>
 	</metadata>
 	<files>
-		<file src="NppPlugin*\**\*.*" exclude="NppPlugin*\**\bin\**\*.*;NppPlugin*\**\obj\**\*.*;NppPlugin*\**\.vs\**\*.*;" target="Content" />
+		<file src="NppPlugin*\**\*.*" exclude="NppPlugin*\**\bin\**\*.*;NppPlugin*\**\obj\**\*.*;NppPlugin*\**\.vs\**\*.*;NppPlugin*\**\*.user" target="Content" />
 		<file src="icon.png" target=""/>
 		<file src="README.md" target="docs\" />
 	</files>
